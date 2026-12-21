@@ -9,8 +9,8 @@
 <p>Select the study type that matches your image. Use de-identified JPEG, PNG or WEBP images up to 15 MB.</p>
 <label>Study type <select id="uploadModel"><option value="pneumonia">Chest X-ray · Pneumonia</option><option value="tuberculosis">Chest X-ray · TB</option><option value="brain_tumor">Brain MRI · Tumor</option></select></label>
 <label>Image <input id="uploadFile" type="file" accept="image/jpeg,image/png,image/webp"></label>
-<label class="confirm-study"><input id="confirmStudy" type="checkbox"><span>I confirm the image matches the selected study type.</span></label>
-<p class="disclaimer-small">An experimental image-type check runs before analysis. It may reject uncertain images and can make mistakes. The first check downloads a screening model.</p>
+<label class="confirm-study"><input id="confirmStudy" type="checkbox"><span id="confirmText">I confirm the image matches the selected study type.</span></label>
+<p class="disclaimer-small">Image-type screening starts when you choose a file or change the study. Run stays disabled until screening passes and you confirm the type. The experimental checker can make mistakes. Confirm MRI from the original source. The first check may download a screening model.</p>
 <button id="runUpload" disabled>Run browser analysis</button><p id="uploadStatus" role="status" aria-live="polite">Choose an image to begin. The first model download may take a while.</p>
 </section>
 <div class="demo-tabs" aria-label="Choose example"><button data-model="pneumonia">Chest · Pneumonia</button><button data-model="tuberculosis">Chest · TB</button><button data-model="brain_tumor">Brain MRI</button></div>
@@ -26,4 +26,4 @@
 <p id="voiceStatus" role="status" aria-live="polite"></p><p class="disclaimer-small">Voice input depends on your browser and may use its speech service. Avoid personal information.</p></div>
 <button id="print">Print / Save PDF</button><p class="disclaimer-small">Research prototype. Scores and attribution cannot confirm or exclude disease. A qualified clinician must review medical images.</p></section>
 <footer>Sehat Saathi · Research and education · <a href="/ATTRIBUTION.txt">Image attribution</a></footer></main>
-<script src="/language.js"></script><script src="/demo.js"></script><script src="/browser-ai.js"></script><script src="/llm-client.js"></script><script src="/chat.js"></script></body></html>
+<script src="/language.js"></script><script src="/demo.js"></script><script src="/sample-screening.js"></script><script src="/browser-ai.js"></script><script src="/llm-client.js"></script><script src="/chat.js"></script></body></html>

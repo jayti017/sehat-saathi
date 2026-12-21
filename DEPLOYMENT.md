@@ -14,7 +14,7 @@ node scripts/build_frontend.mjs
 python -m http.server 8080 --directory dist
 ```
 
-Open http://localhost:8080. Select a study type, choose a JPEG, PNG or WEBP under 15 MB, confirm the type and run browser analysis. The first use of each classifier downloads about 90 MiB. An experimental CLIP screening model downloads separately from Hugging Face on first use. Analysis stops if screening fails, disagrees or is uncertain. CLIP can still misclassify images and has no clinical validation. A modern desktop browser with WebAssembly and sufficient memory is recommended.
+Open http://localhost:8080. Select a study type, choose a JPEG, PNG or WEBP under 15 MB, confirm the type and run browser analysis. The first use of each classifier downloads about 90 MiB. The two bundled sample files are recognized by their exact SHA-256 content hashes. Other images use an experimental CLIP screening model downloaded from Hugging Face on first use. Analysis stops if screening fails or the image appears mismatched or uncertain. CLIP can confuse head CT and MRI. For head-like images the user must verify MRI from the original source. This heuristic can misclassify images and has no clinical validation. A modern desktop browser with WebAssembly and sufficient memory is recommended.
 
 ## Deploy on Vercel
 

@@ -6,7 +6,7 @@ await mkdir('dist', { recursive: true });
 for (const file of ['language.js', 'styles.css', 'overrides.css', 'workspace.css']) {
   await copyFile(file, `dist/${file}`);
 }
-for (const file of ['index.html', 'demo.js', 'demo.css', 'browser-ai.js', 'inference-worker.js', 'chat.js', 'llm-client.js', 'results.json', 'sample_normal_chest_xray.jpeg', 'sample_brain_mri.jpg', 'ATTRIBUTION.txt']) {
+for (const file of ['index.html', 'demo.js', 'demo.css', 'sample-screening.js', 'browser-ai.js', 'inference-worker.js', 'chat.js', 'llm-client.js', 'results.json', 'sample_normal_chest_xray.jpeg', 'sample_brain_mri.jpg', 'ATTRIBUTION.txt']) {
   await copyFile(`demo/${file}`, `dist/${file}`);
 }
 await build({entryPoints:['demo/screening-worker.js'],outfile:'dist/screening-worker.js',bundle:true,format:'esm',platform:'browser',target:'es2022',conditions:['browser']});

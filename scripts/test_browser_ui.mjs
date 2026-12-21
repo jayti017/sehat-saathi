@@ -1,6 +1,6 @@
 // Local end-to-end smoke test using an installed Chrome or Edge and CDP.
 import { createServer } from 'node:http';
-import { readFile, mkdtemp, rm } from 'node:fs/promises';
+import { readFile, writeFile, mkdtemp, rm } from 'node:fs/promises';
 import { spawn } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join, extname, resolve } from 'node:path';
@@ -35,10 +35,25 @@ try {
   for(let i=0;i<100;i++){if(await evaluate("document.readyState==='complete' && !!document.getElementById('uploadFile')"))break;await delay(200);}
   const {root:doc}=await call('DOM.getDocument');
   const {nodeId}=await call('DOM.querySelector',{nodeId:doc.nodeId,selector:'#uploadFile'});
+  async function waitScreen(){
+    let status='';
+    for(let i=0;i<600;i++){
+      status=await evaluate("document.getElementById('uploadStatus').textContent");
+      if(/check passed|Head-like|does not match|could not be confirmed|unavailable|failed|Choose a non-empty/i.test(status))return status;
+      await delay(500);
+    }
+    throw new Error('Screening timed out: '+status);
+  }
+  async function confirmAndRun(){
+    const status=await waitScreen();
+    if(!/check passed|Head-like/i.test(status))throw new Error('Unexpected screening rejection: '+status);
+    if(!await evaluate("document.getElementById('runUpload').disabled"))throw new Error('Run enabled before confirmation');
+    await evaluate("document.getElementById('confirmStudy').checked=true;document.getElementById('confirmStudy').dispatchEvent(new Event('change'));document.getElementById('runUpload').click();");
+  }
   for(const [model,file] of [['pneumonia','sample_normal_chest_xray.jpeg'],['tuberculosis','sample_normal_chest_xray.jpeg'],['brain_tumor','sample_brain_mri.jpg']]) {
     await evaluate(`document.getElementById('uploadModel').value='${model}';document.getElementById('uploadModel').dispatchEvent(new Event('change'));`);
     await call('DOM.setFileInputFiles',{nodeId,files:[resolve('demo',file)]});
-    await evaluate("document.getElementById('confirmStudy').checked=true;document.getElementById('confirmStudy').dispatchEvent(new Event('change'));document.getElementById('runUpload').click();");
+    await confirmAndRun();
     let status='';
     for(let i=0;i<600;i++){status=await evaluate("document.getElementById('uploadStatus').textContent");if(/completed|failed|could not/i.test(status))break;await delay(500);}
     if(!/completed/i.test(status)) throw new Error(`${model}: ${status}`);
@@ -50,11 +65,30 @@ try {
   }
   await evaluate("document.getElementById('uploadModel').value='pneumonia';document.getElementById('uploadModel').dispatchEvent(new Event('change'));");
   await call('DOM.setFileInputFiles',{nodeId,files:[resolve('demo','sample_brain_mri.jpg')]});
-  await evaluate("document.getElementById('confirmStudy').checked=true;document.getElementById('confirmStudy').dispatchEvent(new Event('change'));document.getElementById('runUpload').click();");
-  let blocked='';
-  for(let i=0;i<600;i++){blocked=await evaluate("document.getElementById('uploadStatus').textContent");if(/does not match|could not be confirmed|unavailable|failed/i.test(blocked))break;await delay(500);}
+  const blocked=await waitScreen();
   if(!/does not match|could not be confirmed/i.test(blocked))throw new Error('Mismatched image was not blocked: '+blocked);
+  if(!await evaluate("document.getElementById('runUpload').disabled"))throw new Error('Run enabled for mismatch');
   console.log('Brain MRI with pneumonia model: blocked');
+  await evaluate("document.getElementById('uploadModel').value='brain_tumor';document.getElementById('uploadModel').dispatchEvent(new Event('change'));");
+  await call('DOM.setFileInputFiles',{nodeId,files:[resolve('demo','sample_normal_chest_xray.jpeg')]});
+  const reverse=await waitScreen();
+  if(!/does not match|could not be confirmed/i.test(reverse))throw new Error('Chest image with brain model was not blocked: '+reverse);
+  console.log('Chest X-ray with brain model: blocked');
+  if(!await evaluate("document.getElementById('runUpload').disabled"))throw new Error('Run enabled for chest/brain mismatch');
+  if(!await evaluate("document.querySelector('.demo-panel').hidden"))throw new Error('Old result remained visible after rejection');
+  // Generate a non-medical color illustration and check every model selection.
+  const png=await evaluate("(()=>{const c=document.createElement('canvas');c.width=512;c.height=512;const x=c.getContext('2d');x.fillStyle='#f0b429';x.fillRect(0,0,512,512);x.fillStyle='#1677ff';x.beginPath();x.arc(256,256,150,0,Math.PI*2);x.fill();return c.toDataURL('image/png').split(',')[1]})()");
+  const irrelevant=join(profile,'color-illustration.png');await writeFile(irrelevant,Buffer.from(png,'base64'));
+  for(const model of ['pneumonia','tuberculosis','brain_tumor']){
+    await evaluate(`document.getElementById('uploadModel').value='${model}';document.getElementById('uploadModel').dispatchEvent(new Event('change'));`);
+    await call('DOM.setFileInputFiles',{nodeId,files:[irrelevant]});
+    const status=await waitScreen();
+    if(!/does not match|could not be confirmed/i.test(status)||!await evaluate("document.getElementById('runUpload').disabled"))throw new Error(`Irrelevant image not blocked for ${model}: ${status}`);
+    console.log(model+': irrelevant illustration blocked before Run');
+  }
+  await call('DOM.setFileInputFiles',{nodeId,files:[resolve('demo','sample_brain_mri.jpg')]});
+  await waitScreen();
+  await evaluate("document.getElementById('confirmStudy').checked=true;document.getElementById('confirmStudy').dispatchEvent(new Event('change'));");
   await evaluate("document.getElementById('chatInput').value='Explain the score';document.getElementById('chatForm').requestSubmit();");
   const guided=await evaluate("document.getElementById('messages').textContent");
   if(!guided.includes('Explain the score')||!guided.includes('highest score')) throw new Error('Guided chat failed');
