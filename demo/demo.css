@@ -1,0 +1,21 @@
+body{background:#f3f7f7}
+.demo-shell{max-width:1080px;margin:auto;padding:24px clamp(16px,4vw,48px)}
+.demo-shell header,.demo-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.demo-brand{font:800 23px Manrope,system-ui;color:#176b61}
+.demo-brand span{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:10px;background:#dff1eb}
+.demo-intro{padding:35px 0 20px}.demo-intro h1{font-size:clamp(32px,5vw,54px)}
+.demo-intro p{color:#536b70;font-size:16px}.demo-intro .eyebrow{font-size:11px;color:#08796c}
+.demo-tabs,.chat-suggestions{display:flex;flex-wrap:wrap;gap:9px;margin:18px 0}
+.demo-shell button{border:1px solid #cbded8;background:white;color:#176b61;border-radius:9px;padding:10px 14px;font:600 14px 'DM Sans',system-ui;cursor:pointer}
+.demo-tabs button[aria-pressed=true],.demo-shell #print{background:#08796c;color:white;border-color:#08796c}
+.demo-panel{padding:clamp(16px,3vw,30px)}
+.demo-heading h2{font-size:24px;margin:5px 0 15px}
+.demo-shell figure{margin:0;min-width:0;background:#17201d;border-radius:10px;overflow:hidden}
+.demo-shell figure img,.demo-shell figure canvas{width:100%;height:280px;object-fit:contain;display:block}
+.demo-shell figcaption{padding:8px;color:#e1efeb;font-size:12px;text-align:center}
+.demo-shell .plain-card p{font-size:16px;line-height:1.6}
+.demo-shell .chat-messages{height:170px}
+.demo-shell #print{margin-top:16px}
+.demo-shell footer{padding:22px 0;color:#60766d;font-size:13px}
+@media(max-width:650px){.demo-shell .scan-comparison{grid-template-columns:1fr}.demo-shell figure img,.demo-shell figure canvas{height:210px}}
+@media print{.demo-shell header,.demo-tabs,.demo-shell button,.conversation,.demo-intro,.demo-shell footer{display:none!important}.demo-panel{box-shadow:none;border:0}}

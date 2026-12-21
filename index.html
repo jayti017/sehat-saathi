@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#f7f8f6" />
+  <title>Sehat Saathi — Imaging workspace</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css?v=screening-2" />
+  <link rel="stylesheet" href="/overrides.css?v=conversation-6" />
+  <link rel="stylesheet" href="/workspace.css?v=20" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#" aria-label="Sehat Saathi home"><span class="brand-mark" aria-hidden="true"><span></span><span></span></span><span>Sehat <span class="brand-med">Saathi</span></span></a>
+      <div class="workspace-label">WORKSPACE</div>
+      <nav class="nav-list" aria-label="Main navigation">
+        <button class="nav-item active" data-view="workspace"><span class="nav-icon">▦</span> Imaging workspace</button>
+        <button class="nav-item" data-view="history"><span class="nav-icon">◷</span> Recent studies</button>
+        <button class="nav-item" data-view="models"><span class="nav-icon">⌘</span> Model library</button>
+      </nav>
+      <div class="sidebar-bottom"><div class="secure-badge"><span class="lock-icon">◈</span><div><b>Local processing</b><small>Images are not retained</small></div><span class="green-dot"></span></div><div class="user-row"><div class="avatar">SS</div><div><b>Research workspace</b><small>Local session</small></div></div></div>
+    </aside>
+    <main class="main-area">
+      <header class="topbar"><div class="breadcrumbs"><span>Workspace</span><span class="slash">/</span><b id="breadcrumbTitle">Imaging analysis</b></div><div class="top-actions"><span class="preview-pill"><i></i> RESEARCH</span><button class="icon-button" id="themeToggle" aria-label="Switch to dark theme" title="Switch theme">◐</button><button class="icon-button" id="helpButton" title="Help" aria-label="Open help">?</button><div class="avatar small-avatar">SS</div></div></header>
+      <section class="page-content" id="workspaceView">
+        <div class="intro-row"><div><div class="eyebrow"><span class="eyebrow-line"></span> Your Health, Our Priority, Powered by AI.</div><h1>Imaging workspace</h1><p class="intro-copy">Explore an image with transparent, AI-assisted visual analysis.</p></div><button class="text-button" id="clearBtn" hidden>↺ &nbsp;New analysis</button></div>
+        <div class="quick-start" aria-label="Quick navigation">
+          <button type="button" data-quick="pneumonia"><span class="quick-icon">▧</span><span><b>Chest X-ray</b><small>Choose a chest study</small></span><span class="quick-arrow">→</span></button>
+          <button type="button" data-quick="brain_tumor"><span class="quick-icon">◎</span><span><b>Brain MRI</b><small>Choose a brain study</small></span><span class="quick-arrow">→</span></button>
+          <button type="button" data-quick="history"><span class="quick-icon">◷</span><span><b>Recent studies</b><small>Review saved results</small></span><span class="quick-arrow">→</span></button>
+        </div>
+        <div class="notice"><span class="notice-icon">i</span><span><b>Research preview.</b> Outputs come from research model checkpoints and are not clinically validated. Do not use to diagnose, triage, or guide patient care.</span><button id="dismissNotice" aria-label="Dismiss notice">×</button></div>
+        <div class="workflow-guide" aria-label="Analysis steps"><span><b>1</b> Choose study</span><span><b>2</b> Upload &amp; confirm</span><span><b>3</b> Review output</span></div>
+        <div class="workspace-grid">
+          <section class="panel image-panel"><div class="panel-heading"><div><h2>Study image</h2><p>Upload a supported image to begin</p></div><span class="step-number">01</span></div>
+            <div class="modality-picker"><label for="modality">IMAGING STUDY</label><div class="select-wrap"><select id="modality"><option value="pneumonia">Chest X-ray · Pneumonia model</option><option value="tuberculosis">Chest X-ray · Tuberculosis model</option><option value="brain_tumor">Brain MRI · Tumor model</option></select><span>⌄</span></div><p class="field-hint" id="studyHint">Choose a chest X-ray for pneumonia screening.</p></div>
+            <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Choose or drop an image"><input type="file" id="fileInput" accept="image/png,image/jpeg,image/webp,.dcm,application/dicom" hidden><div class="upload-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M4 15v4a1 1 0 001 1h14a1 1 0 001-1v-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div><b>Drop an image here</b><span>or <u>browse files</u> from your device</span><small>PNG, JPG, WEBP or DICOM · Up to 15 MB</small></div>
+            <div class="sample-actions"><span>Just exploring?</span><button id="loadSample" type="button">Load sample image</button></div>
+            <div class="image-preview" id="imagePreview" hidden><div class="preview-image-wrap"><img id="uploadedImage" alt="Uploaded medical image"><div class="scan-overlay" id="scanOverlay"></div><span class="image-tag" id="imageTag">SOURCE IMAGE</span></div><div class="file-meta"><div class="file-type-icon">▧</div><div class="file-text"><b id="fileName">image.png</b><small id="fileSize">—</small></div><button class="remove-file" id="removeFile" aria-label="Remove image">×</button></div></div>
+            <div class="privacy-note"><span>♧</span> Your image is processed on this device and is not saved by Sehat Saathi. Study details and analysis results are saved locally in Recent studies.</div>
+            <p id="screenStatus" class="screen-status" role="status" hidden></p>
+            <label class="image-confirm" id="confirmLabel" hidden><input type="checkbox" id="confirmType"> <span id="confirmText">Confirm study type</span></label>
+            <p id="analysisError" class="analysis-error" role="alert" hidden></p>
+            <button class="analyze-button" id="analyzeBtn" disabled><span>Run model analysis</span><span>→</span></button>
+          </section>
+          <section class="panel results-panel"><div class="panel-heading"><div><h2>Analysis overview</h2><p>Findings and visual explanation</p></div><span class="step-number">02</span></div>
+            <div class="empty-state" id="emptyState"><div class="empty-art"><div class="art-frame"><div class="art-crosshair">+</div><div class="art-wave wave-one"></div><div class="art-wave wave-two"></div><div class="art-scan"></div><span class="art-dot dot-one"></span><span class="art-dot dot-two"></span></div><span class="art-spark">✳</span></div><h3>Your analysis will appear here</h3><p>Upload a de-identified image to run an installed research model and view its attribution map.</p><div class="empty-checks"><span>◉ &nbsp;Model class scores</span><span>◷ &nbsp;Inference context</span><span>☰ &nbsp;Grad-CAM attribution</span></div></div>
+            <div class="results-content" id="resultsContent" hidden>
+              <div class="demo-ribbon"><span>✦</span> MODEL INFERENCE · RESEARCH ONLY <span class="demo-line"></span></div>
+              <div class="finding-head"><div><span class="section-label">MODEL OUTPUT</span><h3 id="findingTitle"></h3></div><span class="confidence-chip">Top class score <b id="confidence">—</b></span></div>
+              <p class="finding-copy" id="findingCopy"></p><div id="scoreList" class="score-list"></div>
+              <div class="heatmap-label"><span>Grad-CAM attribution</span><button id="toggleOverlay">Hide overlay</button></div><div class="heatmap-box"><img id="heatmapImage" alt="Model Grad-CAM attribution over the source image"><div class="heat-glow" hidden></div><span class="heat-legend"><i></i> Grad-CAM attribution</span></div>
+              <div class="plain-card"><div class="plain-heading"><h3 id="plainTitle">Simple explanation</h3><label>Language <select id="explainLanguage"><option value="en">English</option><option value="hi">हिन्दी</option><option value="es">Español</option><option value="fr">Français</option><option value="bn">বাংলা</option></select></label></div><p id="plainExplanation"></p><button id="readExplanation" type="button">🔊 Read aloud</button></div>
+              <div class="explanation-card"><div class="explanation-icon">✦</div><div><b>How to read this view</b><p id="explanationText">Grad-CAM highlights image regions that influenced the selected model output.</p></div></div>
+              <div class="conversation"><div class="plain-heading"><div><h3 id="chatTitle">Ask about this image</h3><small id="chatSubtitle">Questions about this research output</small></div><button id="clearChat" type="button">Clear</button></div>
+                <div id="chatMessages" class="chat-messages" role="log" aria-live="polite"></div>
+                <div class="chat-suggestions"><button type="button" data-question="score" id="suggestScore">Explain score</button><button type="button" data-question="heatmap" id="suggestHeat">Explain colors</button></div>
+                <form id="chatForm"><label class="sr-only" for="chatQuestion">Your question</label><textarea id="chatQuestion" maxlength="1500" rows="2" placeholder="Type your question…"></textarea><div class="chat-controls"><button type="button" id="voiceInput">🎙 Voice input</button><button type="button" id="voiceReply" aria-pressed="false">🔊 Voice replies off</button><button type="submit" id="askButton">Send</button></div></form><p id="voiceStatus" role="status" class="field-hint"></p>
+                <p class="voice-privacy">Voice input is optional. Recordings are transcribed locally. Avoid sharing personal information.</p>
+              </div><button class="summary-button" id="downloadSummary">Download research summary</button><button class="summary-button" id="printReport" type="button">Print / Save PDF</button><div class="disclaimer-small">Research use only. Not validated for clinical use. Do not use to diagnose, triage, or guide treatment.</div>
+            </div>
+          </section>
+        </div>
+        <footer class="page-footer"><span>Sehat Saathi <span class="footer-dot">·</span> Explainability-first medical imaging research</span><span>Research mode</span></footer>
+      </section>
+      <section class="page-content alt-view" id="altView" hidden><div class="eyebrow"><span class="eyebrow-line"></span> SEHAT SAATHI LIBRARY</div><h1 id="altTitle">Recent studies</h1><p class="intro-copy" id="altCopy"></p><div class="panel alt-panel" id="altPanel"></div></section>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
+  <dialog id="helpDialog"><div class="help-heading"><h2>Using Sehat Saathi</h2><button id="closeHelp" aria-label="Close help">×</button></div><ol><li>Choose the study that matches your image.</li><li>Upload a de-identified JPG, PNG or WEBP, then confirm the image type.</li><li>Run analysis and review the scores and Grad-CAM overlay.</li><li>Download the research summary or revisit results in Recent studies.</li></ol><p>For research and education. A qualified clinician must interpret medical images.</p></dialog>
+  <dialog id="historyDialog"><div class="help-heading"><h2>Saved research result</h2><button id="closeHistory" aria-label="Close saved result">×</button></div><div id="savedDetails"></div><button class="summary-button" id="downloadSaved">Download research summary</button></dialog>
+  <script src="/language.js?v=sehat-19"></script>
+  <script src="/app.js?v=sehat-20"></script>
+</body>
+</html>

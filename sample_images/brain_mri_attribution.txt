@@ -1,0 +1,6 @@
+Brain MRI sample by Bobjgalindo, Wikimedia Commons.
+Source: https://commons.wikimedia.org/wiki/File:MRI_brain_tumor.jpg
+License: Creative Commons Attribution-ShareAlike 4.0 International
+https://creativecommons.org/licenses/by-sa/4.0/
+Changes: upper left text area covered and image re-encoded as JPEG.
+Provided for trying the OpenMed image upload workflow. This sample is outside the model's validated scope and no particular classification is guaranteed.

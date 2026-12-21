@@ -1,0 +1,13 @@
+Sehat Saathi research demonstration
+
+Chest X-ray sample: https://github.com/probml/chest_xray_kaggle/tree/main/test/NORMAL
+Original dataset described by the source as Chest X-Ray Images (Pneumonia), CC BY 4.0.
+Source filename IM-0001-0001.jpeg. See source for attribution details.
+
+Brain MRI sample by Bobjgalindo, Wikimedia Commons.
+https://commons.wikimedia.org/wiki/File:MRI_brain_tumor.jpg
+CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/
+Changes: upper left text area covered and re-encoded as JPEG.
+The Grad-CAM visualization is an additional derived overlay.
+
+Model outputs are research examples and have no independently validated clinical meaning.
