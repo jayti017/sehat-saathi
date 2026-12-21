@@ -19,6 +19,10 @@ body{background:#f3f7f7}
 .demo-shell figcaption{padding:8px;color:#e1efeb;font-size:12px;text-align:center}
 .demo-shell .plain-card p{font-size:16px;line-height:1.6}
 .demo-shell .chat-messages{height:170px}
+.demo-shell .chat-messages{height:280px;overflow:auto}
+.conversation{margin-top:22px}.conversation textarea{width:100%;display:block;margin:8px 0;padding:12px;border:1px solid #cbded8;border-radius:9px;font:inherit;resize:vertical}
+.chat-controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.chat-controls #sendChat{margin-left:auto;background:#08796c;color:white}
+.chat-controls button[aria-pressed=true]{background:#dff1eb}.conversation #voiceStatus{color:#536b70;font-size:14px}
 .demo-shell #print{margin-top:16px}
 .demo-shell footer{padding:22px 0;color:#60766d;font-size:13px}
 @media(max-width:650px){.demo-shell .scan-comparison{grid-template-columns:1fr}.demo-shell figure img,.demo-shell figure canvas{height:210px}}

@@ -1,6 +1,8 @@
 # Sehat Saathi browser deployment
 
-The Vercel build serves a static frontend and three ONNX models. Image decoding, classification and class activation maps run in the visitor's browser. The public app does not send image bytes to an inference server, save a study history, or provide the local Ollama chat service. Use only de-identified images. Outputs are research demonstrations and require qualified clinical review.
+The Vercel build serves a static frontend and three ONNX models. Image decoding, classification and class activation maps run in the visitor's browser. The public app does not send image bytes to an inference server or save a study history. Optional WebLLM chat runs in a browser worker on compatible WebGPU devices. It downloads a language model on first use. Guided explanations remain available when WebGPU is unsupported. No Ollama installation or API key is required. Use only de-identified images. Outputs are research demonstrations and require qualified clinical review.
+
+Voice input and playback use browser speech APIs. Availability depends on browser permissions, speech services and installed voices. Speech recognition may send audio to the browser vendor's service. Chat receives model scores and text, not the scan itself. The separate local application retains its Ollama integration.
 
 ## Build and test locally
 

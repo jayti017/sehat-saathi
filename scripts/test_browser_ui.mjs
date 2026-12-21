@@ -48,6 +48,17 @@ try {
     // Clear the input so the next selection of the same file fires change.
     await evaluate("document.getElementById('uploadFile').value=''");
   }
+  await evaluate("document.getElementById('chatInput').value='Explain the score';document.getElementById('chatForm').requestSubmit();");
+  const guided=await evaluate("document.getElementById('messages').textContent");
+  if(!guided.includes('Explain the score')||!guided.includes('highest score')) throw new Error('Guided chat failed');
+  console.log('Typed guided chat: passed');
+  const gpu=await evaluate("!!navigator.gpu");
+  if(!gpu){
+    await evaluate("document.getElementById('localAI').checked=true;document.getElementById('chatInput').value='Explain colors';document.getElementById('chatForm').requestSubmit();");
+    for(let i=0;i<30;i++){if((await evaluate("document.getElementById('messages').textContent")).includes('Browser AI could not start'))break;await delay(100);}
+    if(!(await evaluate("document.getElementById('messages').textContent")).includes('Browser AI could not start'))throw new Error('WebGPU fallback failed');
+    console.log('WebGPU unavailable fallback: passed');
+  } else console.log('WebGPU present; full model download requires a compatible GPU and network.');
 } finally {
   socket?.close();browser.kill();server.close();
   await delay(1000);await rm(profile,{recursive:true,force:true,maxRetries:5,retryDelay:300});
