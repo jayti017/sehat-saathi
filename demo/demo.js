@@ -25,12 +25,21 @@ function explain() {
   byId('explanation').textContent=words.summary(selected.result.prediction,(selected.result.confidence*100).toFixed(1)+'%');
 }
 function choose(model) {
-  selected=records.find(r=>r.model===model); if (!selected) return;
+  const record=records.find(r=>r.model===model); if (!record) return;
+  renderAnalysis(record, '/'+record.filename, 'SAMPLE ANALYSIS');
+}
+function renderAnalysis(record, imageUrl, kind) {
+  selected=record;
+  const model=record.model;
+  byId('resultKind').textContent=kind;
+  const live=kind!=='SAMPLE ANALYSIS';
+  byId('sourceCaption').textContent=live?'Your image':'Original sample';
+  byId('mapCaption').textContent=live?'Class activation map':'Grad-CAM attribution';
   overlayVisible=true; byId('toggleOverlay').textContent='Hide heatmap';
-  document.querySelectorAll('[data-model]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.model===model)));
+  document.querySelectorAll('[data-model]').forEach(b=>b.setAttribute('aria-pressed',String(!live&&b.dataset.model===model)));
   byId('modelTitle').textContent=selected.model_label;
   byId('topScore').textContent=selected.result.prediction+' · '+(selected.result.confidence*100).toFixed(1)+'%';
-  byId('original').src=source.src='/'+selected.filename;
+  byId('original').src=source.src=imageUrl;
   byId('scores').replaceChildren(); byId('messages').replaceChildren();
   for (const [name,value] of Object.entries(selected.result.probabilities)) {
     const row=document.createElement('div'); row.className='score-row';

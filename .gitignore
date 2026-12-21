@@ -6,3 +6,4 @@ data/
 checkpoints/
 *.log
 dist/
+node_modules/

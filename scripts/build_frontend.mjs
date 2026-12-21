@@ -1,11 +1,16 @@
-import { mkdir, copyFile, rm } from 'node:fs/promises';
+import { mkdir, copyFile, rm, cp } from 'node:fs/promises';
 
 await rm('dist', { recursive: true, force: true });
 await mkdir('dist', { recursive: true });
 for (const file of ['language.js', 'styles.css', 'overrides.css', 'workspace.css']) {
   await copyFile(file, `dist/${file}`);
 }
-for (const file of ['index.html', 'demo.js', 'demo.css', 'results.json', 'sample_normal_chest_xray.jpeg', 'sample_brain_mri.jpg', 'ATTRIBUTION.txt']) {
+for (const file of ['index.html', 'demo.js', 'demo.css', 'browser-ai.js', 'inference-worker.js', 'results.json', 'sample_normal_chest_xray.jpeg', 'sample_brain_mri.jpg', 'ATTRIBUTION.txt']) {
   await copyFile(`demo/${file}`, `dist/${file}`);
+}
+await cp('demo/models', 'dist/models', { recursive: true });
+await mkdir('dist/ort', { recursive: true });
+for (const file of ['ort.wasm.min.js', 'ort-wasm-simd-threaded.mjs', 'ort-wasm-simd-threaded.wasm']) {
+  await copyFile(`node_modules/onnxruntime-web/dist/${file}`, `dist/ort/${file}`);
 }
 console.log('Sehat Saathi frontend built in dist/');

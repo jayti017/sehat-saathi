@@ -4,13 +4,21 @@
 <body><main class="demo-shell">
 <header><div class="demo-brand"><span>✚</span> Sehat Saathi</div><span class="preview-pill">RESEARCH DEMO</span></header>
 <section class="demo-intro"><p class="eyebrow">INTERACTIVE WORKSPACE</p><h1>Explore medical imaging AI</h1><p>Your Health, Our Priority, Powered by AI.</p></section>
-<aside class="notice">Research education only. These are saved model outputs from example images. They cannot diagnose disease.</aside>
+<aside class="notice">Research education only. Model outputs cannot diagnose disease. Uploaded images are processed in your browser.</aside>
+<section class="panel upload-panel"><p class="eyebrow">BROWSER AI</p><h2>Analyze your own image</h2>
+<p>Select the study type that matches your image. Use de-identified JPEG, PNG or WEBP images up to 15 MB.</p>
+<label>Study type <select id="uploadModel"><option value="pneumonia">Chest X-ray · Pneumonia</option><option value="tuberculosis">Chest X-ray · TB</option><option value="brain_tumor">Brain MRI · Tumor</option></select></label>
+<label>Image <input id="uploadFile" type="file" accept="image/jpeg,image/png,image/webp"></label>
+<label class="confirm-study"><input id="confirmStudy" type="checkbox"> I confirm the image matches the selected study type.</label>
+<p class="disclaimer-small">This browser demo does not verify image type automatically. An incorrect selection can produce misleading scores.</p>
+<button id="runUpload" disabled>Run browser analysis</button><p id="uploadStatus" role="status" aria-live="polite">Choose an image to begin. The first model download may take a while.</p>
+</section>
 <div class="demo-tabs" aria-label="Choose example"><button data-model="pneumonia">Chest · Pneumonia</button><button data-model="tuberculosis">Chest · TB</button><button data-model="brain_tumor">Brain MRI</button></div>
-<section class="panel demo-panel"><div class="demo-heading"><div><p class="eyebrow">SAMPLE ANALYSIS</p><h2 id="modelTitle"></h2></div><span class="confidence-chip" id="topScore"></span></div>
-<div class="scan-comparison"><figure><img id="original" alt="Original example scan"><figcaption>Original sample</figcaption></figure><figure class="demo-overlay"><canvas id="overlay"></canvas><figcaption>Grad-CAM attribution</figcaption></figure></div>
+<section class="panel demo-panel"><div class="demo-heading"><div><p class="eyebrow" id="resultKind">SAMPLE ANALYSIS</p><h2 id="modelTitle"></h2></div><span class="confidence-chip" id="topScore"></span></div>
+<div class="scan-comparison"><figure><img id="original" alt="Original scan"><figcaption id="sourceCaption">Original sample</figcaption></figure><figure class="demo-overlay"><canvas id="overlay"></canvas><figcaption id="mapCaption">Grad-CAM attribution</figcaption></figure></div>
 <button id="toggleOverlay">Hide heatmap</button><div id="scores" class="score-list"></div>
 <div class="plain-card"><div class="plain-heading"><h3>Simple explanation</h3><label>Language <select id="language"><option value="en">English</option><option value="hi">हिन्दी</option><option value="es">Español</option><option value="fr">Français</option><option value="bn">বাংলা</option></select></label></div><p id="explanation"></p></div>
 <div class="conversation"><h3>Explore the explanation</h3><p>Guided answers about this saved example.</p><div id="messages" class="chat-messages" role="log" aria-live="polite"></div><div class="chat-suggestions"><button data-question="score">What does the score mean?</button><button data-question="heat">What do the colors mean?</button></div></div>
-<button id="print">Print / Save PDF</button><p class="disclaimer-small">This demo uses precomputed outputs. No personal images are uploaded or analyzed.</p></section>
+<button id="print">Print / Save PDF</button><p class="disclaimer-small">Research prototype. Scores and attribution cannot confirm or exclude disease. A qualified clinician must review medical images.</p></section>
 <footer>Sehat Saathi · Research and education · <a href="/ATTRIBUTION.txt">Image attribution</a></footer></main>
-<script src="/language.js"></script><script src="/demo.js"></script></body></html>
+<script src="/language.js"></script><script src="/demo.js"></script><script src="/browser-ai.js"></script></body></html>

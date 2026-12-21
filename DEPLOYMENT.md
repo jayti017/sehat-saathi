@@ -1,15 +1,29 @@
-# Deploy the Sehat Saathi portfolio demo
+# Sehat Saathi browser deployment
 
-The Vercel site is a static, interactive research demo. It includes bundled example scans, saved model predictions, Grad-CAM overlays, multilingual explanations, guided questions and printable reports. It does not accept personal uploads or run live AI. The full local application remains available through Start-SehatSaathi.bat.
+The Vercel build serves a static frontend and three ONNX models. Image decoding, classification and class activation maps run in the visitor's browser. The public app does not send image bytes to an inference server, save a study history, or provide the local Ollama chat service. Use only de-identified images. Outputs are research demonstrations and require qualified clinical review.
 
-## Publish
+## Build and test locally
 
-1. Create a GitHub repository named `sehat-saathi`.
-2. Commit the project source, including the files under `demo/`. Exclude `.venv/`, `data/`, `checkpoints/` and `dist/`.
-3. In Vercel, select Add New Project and import the GitHub repository.
-4. Keep the settings from `vercel.json`. The build command is `node scripts/build_frontend.mjs` and the output directory is `dist`.
-5. Deploy and open the generated HTTPS URL. No API keys or backend are required for the static demo.
+Install Node.js 22 or newer, then run from the repository root.
 
-Docker remains available for local backend development with `docker build -t sehat-saathi .`. The static Vercel deployment does not use the Docker image. A live hosted inference backend requires separate resources and deployment planning.
+```powershell
+npm ci
+node scripts/build_frontend.mjs
+python -m http.server 8080 --directory dist
+```
 
-Image attribution is in `demo/ATTRIBUTION.txt` and is linked from the demo. The examples are research outputs and have no independently validated clinical meaning.
+Open http://localhost:8080. Select a study type, choose a JPEG, PNG or WEBP under 15 MB, confirm the type and run browser analysis. The first use of each model downloads about 90 MiB. A modern desktop browser with WebAssembly and sufficient memory is recommended. The interface cannot reliably detect mismatched image types. The confirmation is a manual check.
+
+## Deploy on Vercel
+
+1. Commit the frontend source, `package.json`, `package-lock.json` and `demo/models/` to GitHub. Each ONNX file is below GitHub's 100 MiB per-file limit. Do not commit `.venv/`, `node_modules/`, `data/`, `checkpoints/` or `dist/`.
+2. In the existing Vercel project, use the repository root, the **Other** framework preset, and the settings in `vercel.json`. The build command is `node scripts/build_frontend.mjs` and the output directory is `dist`. Vercel installs npm dependencies before building.
+3. Redeploy the latest commit. Test one image for each model on the deployed URL. Large model downloads consume bandwidth and platform quotas apply.
+
+## Model maintenance
+
+The exported models come from the existing local research checkpoints. The class activation map uses the final feature maps and classifier weights for this global-average-pooling ResNet50. It highlights model influence and does not identify a lesion boundary. Browser resizing can differ slightly from Pillow preprocessing.
+
+To regenerate models, install `onnx` in the local Python environment and run `python scripts/export_browser_models.py`. Run `python scripts/verify_browser_models.py` with `onnxruntime` installed to compare outputs against PyTorch. On Windows with Chrome installed, `node scripts/test_browser_ui.mjs` tests the built UI with the bundled sample images. These checks verify software behavior, not clinical accuracy.
+
+See `demo/ATTRIBUTION.txt` for sample image attribution and the [source model card](https://huggingface.co/hitmanonholiday/openmed-medical-imaging-models) for model provenance and licensing. The Docker and Windows launcher workflows continue to serve the separate local application.
