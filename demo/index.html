@@ -16,8 +16,8 @@
 <div class="demo-tabs" aria-label="Choose example"><button data-model="pneumonia">Chest · Pneumonia</button><button data-model="tuberculosis">Chest · TB</button><button data-model="brain_tumor">Brain MRI</button></div>
 <section class="panel demo-panel"><div class="demo-heading"><div><p class="eyebrow" id="resultKind">SAMPLE ANALYSIS</p><h2 id="modelTitle"></h2></div><span class="confidence-chip" id="topScore"></span></div>
 <div class="scan-comparison"><figure><img id="original" alt="Original scan"><figcaption id="sourceCaption">Original sample</figcaption></figure><figure class="demo-overlay"><canvas id="overlay"></canvas><figcaption id="mapCaption">Grad-CAM attribution</figcaption></figure></div>
-<button id="toggleOverlay">Hide heatmap</button><div id="scores" class="score-list"></div>
-<div class="plain-card"><div class="plain-heading"><h3>Simple explanation</h3><label>Language <select id="language"><option value="en">English</option><option value="hi">हिन्दी</option><option value="es">Español</option><option value="fr">Français</option><option value="bn">বাংলা</option></select></label></div><p id="explanation"></p></div>
+<button id="toggleOverlay">Hide heatmap</button><p id="colorLegend" class="disclaimer-small"></p><div id="scores" class="score-list"></div>
+<div class="plain-card"><div class="plain-heading"><h3>Simple explanation</h3><label>Language <select id="language"><option value="en">English</option><option value="hi">हिन्दी</option><option value="es">Español</option><option value="fr">Français</option><option value="bn">বাংলা</option></select></label></div><div id="explanation"></div></div>
 <div class="conversation"><h3>Ask about this result</h3><p id="chatDescription">Explore the result with guided explanations.</p><div id="messages" class="chat-messages" role="log" aria-live="polite"></div><div class="chat-suggestions"><button data-question="score">What does the score mean?</button><button data-question="heat">What do the colors mean?</button></div>
 <form id="chatForm"><label for="chatInput">Your question</label><textarea id="chatInput" maxlength="1500" rows="3" placeholder="Type your question here…" required></textarea>
 <label class="confirm-study"><input type="checkbox" id="localAI"> Enable browser AI chat</label>
@@ -26,4 +26,4 @@
 <p id="voiceStatus" role="status" aria-live="polite"></p><p class="disclaimer-small">Voice input depends on your browser and may use its speech service. Avoid personal information.</p></div>
 <button id="print">Print / Save PDF</button><p class="disclaimer-small">Research prototype. Scores and attribution cannot confirm or exclude disease. A qualified clinician must review medical images.</p></section>
 <footer>Sehat Saathi · Research and education · <a href="/ATTRIBUTION.txt">Image attribution</a></footer></main>
-<script src="/language.js"></script><script src="/demo.js"></script><script src="/sample-screening.js"></script><script src="/browser-ai.js"></script><script src="/llm-client.js"></script><script src="/chat.js"></script></body></html>
+<script src="/language.js"></script><script src="/explanations.js"></script><script src="/demo.js"></script><script src="/sample-screening.js"></script><script src="/browser-ai.js"></script><script src="/llm-client.js"></script><script src="/chat.js"></script></body></html>

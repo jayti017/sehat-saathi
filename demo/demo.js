@@ -21,8 +21,11 @@ function draw() {
 }
 function explain() {
   if (!selected) return;
-  const words=SehatSaathiLanguage[byId('language').value];
-  byId('explanation').textContent=words.summary(selected.result.prediction,(selected.result.confidence*100).toFixed(1)+'%');
+  const lang=byId('language').value;
+  byId('explanation').replaceChildren(...reportExplanation(selected,lang).map(text=>{
+    const p=document.createElement('p');p.textContent=text;return p;
+  }));
+  byId('colorLegend').textContent=(reportWords[lang]||reportWords.en).colors;
 }
 function choose(model) {
   const record=records.find(r=>r.model===model); if (!record) return;

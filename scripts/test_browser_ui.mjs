@@ -76,6 +76,8 @@ try {
   console.log('Chest X-ray with brain model: blocked');
   if(!await evaluate("document.getElementById('runUpload').disabled"))throw new Error('Run enabled for chest/brain mismatch');
   if(!await evaluate("document.querySelector('.demo-panel').hidden"))throw new Error('Old result remained visible after rejection');
+  // Screening tests require access to the external CLIP model host.
+  if(!process.env.SKIP_REMOTE_SCREENING_TESTS){
   // Generate a non-medical color illustration and check every model selection.
   const png=await evaluate("(()=>{const c=document.createElement('canvas');c.width=512;c.height=512;const x=c.getContext('2d');x.fillStyle='#f0b429';x.fillRect(0,0,512,512);x.fillStyle='#1677ff';x.beginPath();x.arc(256,256,150,0,Math.PI*2);x.fill();return c.toDataURL('image/png').split(',')[1]})()");
   const irrelevant=join(profile,'color-illustration.png');await writeFile(irrelevant,Buffer.from(png,'base64'));
@@ -86,22 +88,35 @@ try {
     if(!/does not match|could not be confirmed/i.test(status)||!await evaluate("document.getElementById('runUpload').disabled"))throw new Error(`Irrelevant image not blocked for ${model}: ${status}`);
     console.log(model+': irrelevant illustration blocked before Run');
   }
+  }
   await call('DOM.setFileInputFiles',{nodeId,files:[resolve('demo','sample_brain_mri.jpg')]});
   await waitScreen();
   await evaluate("document.getElementById('confirmStudy').checked=true;document.getElementById('confirmStudy').dispatchEvent(new Event('change'));");
   await evaluate("document.getElementById('chatInput').value='Explain the score';document.getElementById('chatForm').requestSubmit();");
   const guided=await evaluate("document.getElementById('messages').textContent");
-  if(!guided.includes('Explain the score')||!guided.includes('highest score')) throw new Error('Guided chat failed');
+  if(!guided.includes('Explain the score')||!guided.includes('relative scores')) throw new Error('Guided chat failed');
   console.log('Typed guided chat: passed');
   await evaluate("document.getElementById('chatInput').value='explain in hindi';document.getElementById('chatForm').requestSubmit();");
   const hindi=await evaluate("document.getElementById('messages').lastElementChild.textContent");
-  if(!hindi.includes('मॉडल')||!hindi.includes('पुष्टि'))throw new Error('Hindi explanation failed');
+  if(!hindi.includes('मॉडल')||!hindi.includes('डॉक्टर'))throw new Error('Hindi explanation failed');
   if(await evaluate("document.getElementById('language').value")!=='hi')throw new Error('Language switch failed');
   await evaluate("document.getElementById('chatInput').value='do I need to visit a doctor';document.getElementById('chatForm').requestSubmit();");
   const doctor=await evaluate("document.getElementById('messages').lastElementChild.textContent");
   if(!doctor.includes('डॉक्टर')||!doctor.includes('तय नहीं'))throw new Error('Hindi clinician guidance failed');
   console.log('Hindi switching and clinician guidance: passed');
   await evaluate("document.getElementById('language').value='en';document.getElementById('language').dispatchEvent(new Event('change'));");
+  for(const [question,expected] of [['explain me the heatmap','visual guide'],['What do the colors mean?','Red or orange'],['what does the different types of color specifically mean?','Red or orange'],['how is the heatmap generated','final image features']]){
+    await evaluate(`document.getElementById('chatInput').value=${JSON.stringify(question)};document.getElementById('chatForm').requestSubmit();`);
+    const answer=await evaluate("document.getElementById('messages').lastElementChild.textContent");
+    if(!answer.includes(expected))throw new Error('Explanation intent failed: '+question+' '+answer);
+  }
+  if(await evaluate("document.querySelectorAll('#explanation p').length")!==4)throw new Error('Report detail missing');
+  for(const [question,expected] of [['Compare all the scores','model scores'],['Can I trust a 100% score?','cannot confirm'],['Where is the lesion?','does not outline'],['What is a meningioma?','membranes'],['Tell me more','The model favored']]){
+    await evaluate(`document.getElementById('chatInput').value=${JSON.stringify(question)};document.getElementById('chatForm').requestSubmit();`);
+    const answer=await evaluate("document.getElementById('messages').lastElementChild.textContent");
+    if(!answer.toLowerCase().includes(expected.toLowerCase()))throw new Error('Contextual answer failed: '+question+' '+answer);
+  }
+  console.log('Detailed report and distinct heatmap answers: passed');
   const gpu=await evaluate("!!navigator.gpu");
   if(!gpu){
     await evaluate("document.getElementById('localAI').checked=true;document.getElementById('chatInput').value='Explain colors';document.getElementById('chatForm').requestSubmit();");

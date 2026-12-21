@@ -22,6 +22,7 @@ body{background:#f3f7f7}
 .demo-shell figure img,.demo-shell figure canvas{width:100%;height:280px;object-fit:contain;display:block}
 .demo-shell figcaption{padding:8px;color:#e1efeb;font-size:12px;text-align:center}
 .demo-shell .plain-card p{font-size:16px;line-height:1.6}
+.demo-shell #explanation p{margin:10px 0}.demo-shell #colorLegend{line-height:1.5}
 .demo-shell .chat-messages{height:170px}
 .demo-shell .chat-messages{height:280px;overflow:auto}
 .conversation{margin-top:22px}.conversation textarea{width:100%;display:block;margin:8px 0;padding:12px;border:1px solid #cbded8;border-radius:9px;font:inherit;resize:vertical}
