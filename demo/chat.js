@@ -39,6 +39,16 @@ const renderOriginal=renderAnalysis;
 renderAnalysis=function(...args){resetChat();return renderOriginal(...args);};
 function guided(question,lang=byId('language').value){
   const words=SehatSaathiLanguage[lang];
+  if(/simple|simpler|technical terms|understand|affected|have a disease|has a disease|does (this|it) mean.*(disease|sick)/i.test(question)){
+    const name=selected.result.prediction;
+    const plain={
+      en:`The computer picked ${name} as the closest match among the choices it knows. That does not tell us whether the person actually has a disease. A doctor needs to look at the original scan and the person’s health information.`,
+      hi:`कंप्यूटर ने अपनी उपलब्ध श्रेणियों में ${name} को सबसे करीब चुना। इससे यह पता नहीं चलता कि व्यक्ति को सच में बीमारी है। डॉक्टर को मूल तस्वीर और स्वास्थ्य की जानकारी देखनी चाहिए।`,
+      es:`El sistema eligió ${name} entre sus opciones. Esto no confirma que la persona tenga una enfermedad. Un profesional debe revisar la imagen y la información clínica.`,
+      fr:`Le système a choisi ${name} parmi ses options. Cela ne confirme pas une maladie. Un professionnel doit examiner l’image et les informations cliniques.`,
+      bn:`কম্পিউটার তার বিকল্পগুলোর মধ্যে ${name} বেছে নিয়েছে। এতে ব্যক্তির রোগ নিশ্চিত হয় না। চিকিৎসকের মূল ছবি ও স্বাস্থ্যতথ্য দেখা দরকার।`
+    };return plain[lang]||plain.en;
+  }
   const intent=explanationIntent(question), doctor=intent==='doctor';
   if(doctor&&lang==='hi') return 'इस स्कोर से यह तय नहीं हो सकता कि आपको डॉक्टर के पास जाना चाहिए। अगर आपको अपनी सेहत की चिंता है या लक्षण हैं, तो डॉक्टर से बात करें। साँस लेने में बहुत परेशानी हो तो तुरंत आपातकालीन मदद लें।';
   if(doctor&&lang==='en') return 'This score cannot tell you whether you need to see a doctor. If you have symptoms or health concerns, speak with a clinician. Seek urgent help for severe breathing difficulty.';
@@ -62,14 +72,10 @@ async function ask(question){
   message(q,'user');chatInput.value='';chatBusy=true;byId('sendChat').disabled=true;
   try {
     let answer;
-    // Use reviewed Hindi wording because small browser models can produce garbled translations.
-    // Score and personal medical questions use bounded explanations in every mode.
     const intent=explanationIntent(effectiveQuestion);
-    const specific=contextualAnswer(effectiveQuestion,selected,lang,lastIntent);
-    const bounded=lang==='hi'||languageOnly||intent!=='other'||!!specific;
-    if(localAI.checked&&!bounded){
+    if(localAI.checked){
       const r=selected.result;
-      answer=await browserChat([{role:'system',content:`Answer the user's specific question about this research result in clear, concise language. Reply in ${locales[lang]}. Use the conversation context for follow-ups. Scores are model category scores, never a person's likelihood of disease or health. Never infer symptoms or advise that someone is safe. Do not diagnose, triage or recommend treatment. Encourage clinician review for personal medical questions. Study: ${selected.model_label}. Model scores: ${JSON.stringify(r.probabilities)}. The overlay uses red/orange for stronger attribution and faint yellow for weaker attribution. No actual image is provided.`},...turns,{role:'user',content:q}],text=>{if(current===generation)voiceStatus.textContent=text;});
+      answer=await browserChat([{role:'system',content:`You are a helpful research report explainer. Answer the exact question in plain everyday language, using the conversation for follow-ups. Avoid technical terms or explain them immediately. If asked for simpler words, rephrase the previous answer simply. Reply in ${locales[lang]}. Scores are model category scores, never a person's likelihood of disease or health. Never infer symptoms or advise that someone is safe. Do not diagnose or recommend treatment. Explain that a clinician must review the scan for personal medical questions. Study: ${selected.model_label}. Model scores: ${JSON.stringify(r.probabilities)}. Red/orange means stronger attribution and faint yellow weaker attribution, not disease severity. No actual image is provided.`},...turns,{role:'user',content:effectiveQuestion}],text=>{if(current===generation)voiceStatus.textContent=text;});
       if(!answer) throw new Error('Browser AI returned an empty reply.');
       voiceStatus.textContent='';
     } else answer=guided(effectiveQuestion,lang);
@@ -77,13 +83,13 @@ async function ask(question){
     if(!followUp&&!languageOnly){lastQuestion=effectiveQuestion;lastIntent=intent;}
     turns.push({role:'user',content:q},{role:'assistant',content:answer});turns=turns.slice(-12);reply(answer);
   } catch(error) {
-    if(current===generation){voiceStatus.textContent='';message('Browser AI could not start. '+(error.message||'Check WebGPU support.')+' Guided answer follows.','assistant');reply(guided(q,lang));}
+    if(current===generation){voiceStatus.textContent='';message('AI chat is unavailable on this device. Showing a limited offline explanation. '+(error.message||'Check WebGPU support.'),'assistant');reply(guided(effectiveQuestion,lang));}
   } finally {chatBusy=false;byId('sendChat').disabled=false;}
 }
 chatForm.onsubmit=e=>{e.preventDefault();ask(chatInput.value);};
 // Replace the sample buttons' default handlers with the same conversation flow.
 document.querySelectorAll('[data-question]').forEach(b=>b.onclick=()=>ask(b.textContent));
-localAI.onchange=()=>{byId('chatDescription').textContent=localAI.checked?'Browser AI is enabled. The model downloads when you send your first question.':'Guided explanations are available.';};
+localAI.onchange=()=>{byId('chatDescription').textContent=localAI.checked?'AI chat is enabled. The model downloads when you send your first question.':'Limited offline explanations are enabled.';};
 byId('language').addEventListener('change',()=>{conversationLanguage=byId('language').value;turns=[];});
 byId('mic').onclick=()=>{
   const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;

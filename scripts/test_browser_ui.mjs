@@ -92,6 +92,8 @@ try {
   await call('DOM.setFileInputFiles',{nodeId,files:[resolve('demo','sample_brain_mri.jpg')]});
   await waitScreen();
   await evaluate("document.getElementById('confirmStudy').checked=true;document.getElementById('confirmStudy').dispatchEvent(new Event('change'));");
+  // Exercise deterministic offline answers separately from GPU model generation.
+  await evaluate("document.getElementById('localAI').checked=false;document.getElementById('localAI').dispatchEvent(new Event('change'));");
   await evaluate("document.getElementById('chatInput').value='Explain the score';document.getElementById('chatForm').requestSubmit();");
   const guided=await evaluate("document.getElementById('messages').textContent");
   if(!guided.includes('Explain the score')||!guided.includes('relative scores')) throw new Error('Guided chat failed');
@@ -117,6 +119,10 @@ try {
     if(!answer.toLowerCase().includes(expected.toLowerCase()))throw new Error('Contextual answer failed: '+question+' '+answer);
   }
   console.log('Detailed report and distinct heatmap answers: passed');
+  await evaluate("document.getElementById('chatInput').value='can u explain this in a very simple language do this mean the person is affected to a disease ?';document.getElementById('chatForm').requestSubmit();");
+  const simple=await evaluate("document.getElementById('messages').lastElementChild.textContent");
+  if(!simple.includes('closest match')||!simple.includes('doctor'))throw new Error('Plain language answer failed');
+  console.log('Plain language follow-up: passed');
   const gpu=await evaluate("!!navigator.gpu");
   if(!gpu){
     await evaluate("document.getElementById('localAI').checked=true;document.getElementById('chatInput').value='Explain colors';document.getElementById('chatForm').requestSubmit();");
