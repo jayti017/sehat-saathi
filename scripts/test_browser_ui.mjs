@@ -52,6 +52,15 @@ try {
   const guided=await evaluate("document.getElementById('messages').textContent");
   if(!guided.includes('Explain the score')||!guided.includes('highest score')) throw new Error('Guided chat failed');
   console.log('Typed guided chat: passed');
+  await evaluate("document.getElementById('chatInput').value='explain in hindi';document.getElementById('chatForm').requestSubmit();");
+  const hindi=await evaluate("document.getElementById('messages').lastElementChild.textContent");
+  if(!hindi.includes('मॉडल')||!hindi.includes('पुष्टि'))throw new Error('Hindi explanation failed');
+  if(await evaluate("document.getElementById('language').value")!=='hi')throw new Error('Language switch failed');
+  await evaluate("document.getElementById('chatInput').value='do I need to visit a doctor';document.getElementById('chatForm').requestSubmit();");
+  const doctor=await evaluate("document.getElementById('messages').lastElementChild.textContent");
+  if(!doctor.includes('डॉक्टर')||!doctor.includes('तय नहीं'))throw new Error('Hindi clinician guidance failed');
+  console.log('Hindi switching and clinician guidance: passed');
+  await evaluate("document.getElementById('language').value='en';document.getElementById('language').dispatchEvent(new Event('change'));");
   const gpu=await evaluate("!!navigator.gpu");
   if(!gpu){
     await evaluate("document.getElementById('localAI').checked=true;document.getElementById('chatInput').value='Explain colors';document.getElementById('chatForm').requestSubmit();");
