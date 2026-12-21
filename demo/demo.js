@@ -29,6 +29,7 @@ function choose(model) {
   renderAnalysis(record, '/'+record.filename, 'SAMPLE ANALYSIS');
 }
 function renderAnalysis(record, imageUrl, kind) {
+  document.querySelector('.demo-panel').hidden=false;
   selected=record;
   const model=record.model;
   byId('resultKind').textContent=kind;

@@ -48,6 +48,13 @@ try {
     // Clear the input so the next selection of the same file fires change.
     await evaluate("document.getElementById('uploadFile').value=''");
   }
+  await evaluate("document.getElementById('uploadModel').value='pneumonia';document.getElementById('uploadModel').dispatchEvent(new Event('change'));");
+  await call('DOM.setFileInputFiles',{nodeId,files:[resolve('demo','sample_brain_mri.jpg')]});
+  await evaluate("document.getElementById('confirmStudy').checked=true;document.getElementById('confirmStudy').dispatchEvent(new Event('change'));document.getElementById('runUpload').click();");
+  let blocked='';
+  for(let i=0;i<600;i++){blocked=await evaluate("document.getElementById('uploadStatus').textContent");if(/does not match|could not be confirmed|unavailable|failed/i.test(blocked))break;await delay(500);}
+  if(!/does not match|could not be confirmed/i.test(blocked))throw new Error('Mismatched image was not blocked: '+blocked);
+  console.log('Brain MRI with pneumonia model: blocked');
   await evaluate("document.getElementById('chatInput').value='Explain the score';document.getElementById('chatForm').requestSubmit();");
   const guided=await evaluate("document.getElementById('messages').textContent");
   if(!guided.includes('Explain the score')||!guided.includes('highest score')) throw new Error('Guided chat failed');

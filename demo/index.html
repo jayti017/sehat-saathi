@@ -9,8 +9,8 @@
 <p>Select the study type that matches your image. Use de-identified JPEG, PNG or WEBP images up to 15 MB.</p>
 <label>Study type <select id="uploadModel"><option value="pneumonia">Chest X-ray · Pneumonia</option><option value="tuberculosis">Chest X-ray · TB</option><option value="brain_tumor">Brain MRI · Tumor</option></select></label>
 <label>Image <input id="uploadFile" type="file" accept="image/jpeg,image/png,image/webp"></label>
-<label class="confirm-study"><input id="confirmStudy" type="checkbox"> I confirm the image matches the selected study type.</label>
-<p class="disclaimer-small">This browser demo does not verify image type automatically. An incorrect selection can produce misleading scores.</p>
+<label class="confirm-study"><input id="confirmStudy" type="checkbox"><span>I confirm the image matches the selected study type.</span></label>
+<p class="disclaimer-small">An experimental image-type check runs before analysis. It may reject uncertain images and can make mistakes. The first check downloads a screening model.</p>
 <button id="runUpload" disabled>Run browser analysis</button><p id="uploadStatus" role="status" aria-live="polite">Choose an image to begin. The first model download may take a while.</p>
 </section>
 <div class="demo-tabs" aria-label="Choose example"><button data-model="pneumonia">Chest · Pneumonia</button><button data-model="tuberculosis">Chest · TB</button><button data-model="brain_tumor">Brain MRI</button></div>

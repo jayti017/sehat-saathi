@@ -9,9 +9,13 @@ body{background:#f3f7f7}
 .demo-shell button{border:1px solid #cbded8;background:white;color:#176b61;border-radius:9px;padding:10px 14px;font:600 14px 'DM Sans',system-ui;cursor:pointer}
 .demo-tabs button[aria-pressed=true],.demo-shell #print{background:#08796c;color:white;border-color:#08796c}
 .demo-panel{padding:clamp(16px,3vw,30px)}
+.demo-panel[hidden]{display:none!important}
 .upload-panel{padding:clamp(16px,3vw,30px);margin:18px 0;display:grid;gap:12px}
 .upload-panel h2,.upload-panel p{margin:0}.upload-panel label{display:grid;gap:6px;font-weight:600;color:#31554c}
 .upload-panel select,.upload-panel input{max-width:100%;padding:10px;border:1px solid #cbded8;border-radius:8px;background:white}
+.upload-panel .confirm-study,.conversation .confirm-study{display:flex;align-items:center;justify-content:flex-start;gap:10px;text-align:left}
+.upload-panel .confirm-study input,.conversation .confirm-study input{width:18px;height:18px;padding:0;margin:0;flex:0 0 18px;accent-color:#08796c}
+.upload-panel input[type=file]{width:100%;box-sizing:border-box}
 .upload-panel button{justify-self:start}.upload-panel button:disabled{opacity:.55;cursor:not-allowed}
 .demo-heading h2{font-size:24px;margin:5px 0 15px}
 .demo-shell figure{margin:0;min-width:0;background:#17201d;border-radius:10px;overflow:hidden}

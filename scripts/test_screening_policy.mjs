@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import { screeningDecision } from '../demo/screening-policy.js';
+const prompts=['chest','brain','ct','other','other xray'];
+const rank=(first,second)=>[{label:prompts[first],score:.9},{label:prompts[second],score:.1}];
+assert.equal(screeningDecision(rank(0,1),prompts,'chest_xray').accepted,true);
+assert.equal(screeningDecision(rank(1,0),prompts,'brain_mri').accepted,true);
+assert.equal(screeningDecision(rank(1,0),prompts,'chest_xray').accepted,false);
+assert.equal(screeningDecision(rank(0,1),prompts,'brain_mri').accepted,false);
+assert.equal(screeningDecision([{label:'chest',score:.51},{label:'brain',score:.49}],prompts,'chest_xray').uncertain,true);
+assert.throws(()=>screeningDecision(rank(0,1),prompts,'unknown'));
+console.log('Screening policy tests passed.');

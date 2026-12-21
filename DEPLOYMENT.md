@@ -14,7 +14,7 @@ node scripts/build_frontend.mjs
 python -m http.server 8080 --directory dist
 ```
 
-Open http://localhost:8080. Select a study type, choose a JPEG, PNG or WEBP under 15 MB, confirm the type and run browser analysis. The first use of each model downloads about 90 MiB. A modern desktop browser with WebAssembly and sufficient memory is recommended. The interface cannot reliably detect mismatched image types. The confirmation is a manual check.
+Open http://localhost:8080. Select a study type, choose a JPEG, PNG or WEBP under 15 MB, confirm the type and run browser analysis. The first use of each classifier downloads about 90 MiB. An experimental CLIP screening model downloads separately from Hugging Face on first use. Analysis stops if screening fails, disagrees or is uncertain. CLIP can still misclassify images and has no clinical validation. A modern desktop browser with WebAssembly and sufficient memory is recommended.
 
 ## Deploy on Vercel
 
